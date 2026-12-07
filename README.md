@@ -159,4 +159,5 @@ make ingest && make validate && make features && make train && make drift && mak
 
 ## License & Author
 
-MIT License - Copyright (c) 2026 **Rifqi Sirojul Muzhoffar (`mu-zho`)** ([GitHub](https://github.com/mu-zho)).
+- Source code licensed under the [MIT License](LICENSE); underlying [IEEE-CIS Fraud Detection](https://www.kaggle.com/competitions/ieee-fraud-detection) payment data (Vesta Corporation, ingested via the public mirror [`aliceczr/ieee-fraud-detection`](https://huggingface.co/datasets/aliceczr/ieee-fraud-detection)) remains subject to Kaggle competition terms.
+- Author: **Rifqi Sirojul Muzhoffar (mu-zho)** ([github.com/mu-zho](https://github.com/mu-zho))
