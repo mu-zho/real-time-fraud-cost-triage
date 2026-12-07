@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import joblib
 import numpy as np
 import pandas as pd
 import pytest
@@ -11,7 +12,7 @@ from src.features.build_dataset import (
     assert_clean_feature_matrix,
     compute_asof_entity_features,
 )
-from src.utils.config import load_json_file, resolve_path
+from src.utils.config import resolve_path
 
 
 def test_assert_clean_feature_matrix_blocks_forbidden_columns() -> None:
@@ -23,11 +24,12 @@ def test_assert_clean_feature_matrix_blocks_forbidden_columns() -> None:
 
 
 def test_saved_feature_metadata_contains_zero_leakage_columns() -> None:
-    """Production feature metadata must pass assert_clean_feature_matrix cleanly."""
-    meta = load_json_file(resolve_path("models/feature_metadata.json"))
-    assert_clean_feature_matrix(meta["feature_cols"])
-    assert meta["n_features"] == len(meta["feature_cols"])
-    assert set(ASOF_FEATURE_COLS).issubset(set(meta["feature_cols"]))
+    """Tracked production bundle feature schema must pass assert_clean_feature_matrix cleanly."""
+    bundle = joblib.load(resolve_path("app/data/fraud_bundle.joblib"))
+    feature_cols = bundle["feature_cols"]
+    assert_clean_feature_matrix(feature_cols)
+    assert len(feature_cols) >= 100
+    assert set(ASOF_FEATURE_COLS).issubset(set(feature_cols))
 
 
 def test_asof_velocity_and_graph_features_are_invariant_to_future_perturbation() -> None:
