@@ -66,21 +66,34 @@ A central configuration ([`configs/config.yaml`](configs/config.yaml)) and singl
 
 ## Key Engineering Decisions
 
-- **Full 590,540-Row DuckDB Audit & Strict Chronological Splits ([`src/data/ingest.py`](src/data/ingest.py), [`src/data/validate.py`](src/data/validate.py)):** DuckDB streams `train_transaction.csv` (`683.35 MB`) and `train_identity.csv` (`26.53 MB`) into a `57.81 MB` ZSTD Parquet with `0` duplicate IDs, `0` join fan-out violations, `144,233` identity matches (`24.42%`), `$79.74M` GMV, and `$3,083,845` fraud exposure (`3.50%`). Transactions split strictly by `TransactionDT` into Train Month 1-3 (`319,934`), Val Month 4 (`97,625`), Early Holdout Month 5 (`83,655`), and Late Holdout Month 6 (`89,326`).
-- **Zero-Leakage As-Of Entity/Graph Velocity & Future-Perturbation Guard ([`src/features/build_dataset.py`](src/features/build_dataset.py), [`tests/test_anti_leakage.py`](tests/test_anti_leakage.py)):** Rather than full-dataset UID aggregations that leak future chargebacks, `compute_asof_entity_features` streams rows chronologically and flushes entity state only when `TransactionDT` strictly advances (`25` as-of velocity & 7-day graph fan-in features across `card1+addr1`, `uid_proxy`, `P_emaildomain`, and `DeviceInfo`, accounting for `13.89%` of total Holdout TreeSHAP attribution alongside `76.33%` payment/identity and `9.78%` Train-curated `V`-features across `153` total features).
-- **Lagrangian 3-Zone Economics & 14-Day Delayed-Label Drift Recalibration ([`src/models/cost_triage.py`](src/models/cost_triage.py), [`src/models/train_fraud.py`](src/models/train_fraud.py)):** Solving the Lagrangian dual on Month 4 Validation (`lam* = $14.67`) yields ticket-aware thresholds where small tickets (`< $125`) bypass costly `$3.50` manual review and `$1,500` tickets trigger Step-Up Review at `4.78%` risk. In Month 6 (`89,326` txns), weekly Platt recalibration restricted to 14-day mature labels cuts calibration error by **51.9%** (`ECE 0.00787 -> 0.00379`) and reduces false declines by `25.7 bps` (`-$12,030` friction), gaining `+$3,532` in Days 158-171 while quantifying the `-$1,226` net cost of the 14-day lag blind spot during the late-month `4.18%` fraud spike.
-- **Evidently Drift Governance, Payment Rail Parity & Sub-50ms SLA ([`src/monitoring/drift_audit.py`](src/monitoring/drift_audit.py), [`src/api/main.py`](src/api/main.py)):** Evidently monitoring across balanced `40,000`-row strata detects `2/14` drifted features (`D2`, `id_31_freq`) between Train and Month 5/6. Segment parity auditing surfaces `ProductCD` false-decline differences (`0.71%` on `W` vs `9.73%` on `H`, driven by `1.95%` vs `6.26%` base fraud rates). Native LightGBM `pred_contrib=True` computes single-transaction probability, 5 local TreeSHAP drivers, and 3-zone triage in **18.05 ms p95** (`17.66 ms` p50, well under `50 ms`), keeping the serialized bundle at `1.39 MB`.
+### 1. Full 590,540-Row DuckDB Audit & Chronological Splits
+
+DuckDB streams `train_transaction.csv` (`683.35 MB`) and `train_identity.csv` (`26.53 MB`) into a `57.81 MB` ZSTD Parquet ([`src/data/ingest.py`](src/data/ingest.py), [`src/data/validate.py`](src/data/validate.py)) with `0` duplicate IDs, `0` join fan-out violations, `144,233` identity matches (`24.42%`), `$79.74M` GMV, and `$3,083,845` fraud exposure (`3.50%`). Transactions split strictly by `TransactionDT` into Train Month 1-3 (`319,934`), Val Month 4 (`97,625`), Early Holdout Month 5 (`83,655`), and Late Holdout Month 6 (`89,326`).
+
+### 2. Zero-Leakage As-Of Entity/Graph Velocity & TreeSHAP Drivers
+
+Rather than full-dataset UID aggregations that leak future chargebacks, `compute_asof_entity_features` ([`src/features/build_dataset.py`](src/features/build_dataset.py), [`tests/test_anti_leakage.py`](tests/test_anti_leakage.py)) streams rows chronologically and flushes entity state only when `TransactionDT` strictly advances (`25` as-of velocity & 7-day graph fan-in features across `card1+addr1`, `uid_proxy`, `P_emaildomain`, and `DeviceInfo`, accounting for `13.89%` of total Holdout TreeSHAP attribution alongside `76.33%` payment/identity and `9.78%` Train-curated `V`-features across `153` total features).
+
+<p>
+  <img src="reports/figures/shap_fraud_drivers.png" width="49%" alt="Top 12 TreeSHAP Fraud Drivers Across 10k Holdout Sample" />
+  <img src="reports/figures/shap_velocity_drivers.png" width="49%" alt="Top 10 Strictly As-Of Entity Velocity and 7-Day Graph SHAP Drivers" />
+</p>
+
+### 3. Value-Weighted Calibration, 3-Zone Economics & 14-Day Delayed Recalibration
+
+Solving the Lagrangian dual on Month 4 Validation (`lam* = $14.67`) yields ticket-aware thresholds ([`src/models/cost_triage.py`](src/models/cost_triage.py), [`src/models/train_fraud.py`](src/models/train_fraud.py)) where small tickets (`< $125`) bypass costly `$3.50` manual review and `$1,500` tickets trigger Step-Up Review at `4.78%` risk. In Month 6 (`89,326` txns), weekly Platt recalibration restricted to 14-day mature labels cuts calibration error by **51.9%** (`ECE 0.00787 -> 0.00379`) and reduces false declines by `25.7 bps` (`-$12,030` friction), gaining `+$3,532` in Days 158-171 while quantifying the `-$1,226` net cost of the 14-day lag blind spot during the late-month `4.18%` fraud spike.
 
 <p>
   <img src="reports/figures/model_pr_and_calibration.png" width="100%" alt="Out-of-Time Holdout Precision-Recall and Calibration Curves" />
 </p>
 <p>
-  <img src="reports/figures/shap_fraud_drivers.png" width="49%" alt="Top 12 TreeSHAP Fraud Drivers Across 10k Holdout Sample" />
-  <img src="reports/figures/shap_velocity_drivers.png" width="49%" alt="Top 10 Strictly As-Of Entity Velocity and 7-Day Graph SHAP Drivers" />
-</p>
-<p>
   <img src="reports/figures/concept_drift_recalibration.png" width="100%" alt="6-Month Fraud Rate Shift and Month-6 14-Day Delayed Recalibration" />
 </p>
+
+### 4. Evidently Drift Governance, Payment Rail Parity & Sub-50ms SLA
+
+Evidently monitoring across balanced `40,000`-row strata ([`src/monitoring/drift_audit.py`](src/monitoring/drift_audit.py), [`src/api/main.py`](src/api/main.py)) detects `2/14` drifted features (`D2`, `id_31_freq`) between Train and Month 5/6. Segment parity auditing surfaces `ProductCD` false-decline differences (`0.71%` on `W` vs `9.73%` on `H`, driven by `1.95%` vs `6.26%` base fraud rates). Native LightGBM `pred_contrib=True` computes single-transaction probability, 5 local TreeSHAP drivers, and 3-zone triage in **18.05 ms p95** (`17.66 ms` p50, well under `50 ms`), keeping the serialized bundle at `1.39 MB`.
+
 <p>
   <img src="reports/figures/segment_parity_and_latency.png" width="100%" alt="ProductCD Parity Audit and FastAPI Sub-50ms Latency SLA" />
 </p>
