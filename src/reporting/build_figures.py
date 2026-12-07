@@ -273,6 +273,48 @@ def build_all_figures(cfg: dict[str, Any] | None = None) -> list[Path]:
     plt.close(fig)
     saved.append(p4)
 
+    # 4b. Single-panel: Top 10 Strictly As-Of Velocity & Graph SHAP Drivers (8.2 x 5.2)
+    vel_top10 = (
+        shap_df[shap_df["feature_group"] == "As-Of Velocity & Graph"]
+        .head(10)
+        .iloc[::-1]
+        .reset_index(drop=True)
+    )
+    fig, ax = plt.subplots(figsize=(8.2, 5.2), dpi=240)
+    _style_ax(ax)
+    bars_v = ax.barh(vel_top10["feature"], vel_top10["share_pct"], color=C_GREEN, height=0.60)
+    max_sv = float(vel_top10["share_pct"].max()) if not vel_top10.empty else 1.0
+    ax.set_xlim(0.0, max_sv * 1.26)
+    ax.xaxis.set_major_formatter(FuncFormatter(_fmt_pct))
+    ax.set_title("Top 10 Strictly As-Of Velocity & Graph Drivers", fontsize=12.0, fontweight="bold", color=C_TEXT, pad=18)
+    ax.text(
+        0.5,
+        1.015,
+        f"25 strictly causal entity & 7d graph features ({grp_totals.get('As-Of Velocity & Graph', 0):.1f}% of total |TreeSHAP|)",
+        transform=ax.transAxes,
+        ha="center",
+        va="bottom",
+        fontsize=8.6,
+        color="#57606A",
+    )
+    ax.set_xlabel("Share of Total |TreeSHAP| Attribution (%)", fontsize=10.5, color=C_TEXT)
+    for bar, (_, r) in zip(bars_v, vel_top10.iterrows(), strict=False):
+        ax.text(
+            float(r["share_pct"]) + max_sv * 0.02,
+            bar.get_y() + bar.get_height() / 2.0,
+            f"{r['share_pct']:.2f}%",
+            va="center",
+            ha="left",
+            fontsize=8.8,
+            color=C_TEXT,
+        )
+
+    plt.tight_layout(pad=1.6)
+    p4b = fig_dir / "shap_velocity_drivers.png"
+    fig.savefig(p4b, dpi=240, bbox_inches="tight", facecolor="#FFFFFF")
+    plt.close(fig)
+    saved.append(p4b)
+
     # 5. Wide 2-panel: Monthly Regime Shift + Month-6 Delayed-Label Recalibration (14.5 x 5.1)
     m_df = pd.DataFrame(metrics["data_quality"]["monthly_trend"])
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.5, 5.1), dpi=240)

@@ -72,12 +72,17 @@ A central configuration ([`configs/config.yaml`](configs/config.yaml)) and singl
 - **Evidently Drift Governance, Payment Rail Parity & Sub-50ms SLA ([`src/monitoring/drift_audit.py`](src/monitoring/drift_audit.py), [`src/api/main.py`](src/api/main.py)):** Evidently monitoring across balanced `40,000`-row strata detects `2/14` drifted features (`D2`, `id_31_freq`) between Train and Month 5/6. Segment parity auditing surfaces `ProductCD` false-decline differences (`0.71%` on `W` vs `9.73%` on `H`, driven by `1.95%` vs `6.26%` base fraud rates). Native LightGBM `pred_contrib=True` computes single-transaction probability, 5 local TreeSHAP drivers, and 3-zone triage in **18.05 ms p95** (`17.66 ms` p50, well under `50 ms`), keeping the serialized bundle at `1.39 MB`.
 
 <p>
-  <img src="reports/figures/model_pr_and_calibration.png" width="49%" alt="Out-of-Time Holdout Precision-Recall and Calibration Curves" />
-  <img src="reports/figures/shap_fraud_drivers.png" width="49%" alt="Top 12 TreeSHAP Fraud Drivers Across 10k Holdout Sample" />
+  <img src="reports/figures/model_pr_and_calibration.png" width="100%" alt="Out-of-Time Holdout Precision-Recall and Calibration Curves" />
 </p>
 <p>
-  <img src="reports/figures/concept_drift_recalibration.png" width="49%" alt="6-Month Fraud Rate Shift and Month-6 14-Day Delayed Recalibration" />
-  <img src="reports/figures/segment_parity_and_latency.png" width="49%" alt="ProductCD Parity Audit and FastAPI Sub-50ms Latency SLA" />
+  <img src="reports/figures/shap_fraud_drivers.png" width="49%" alt="Top 12 TreeSHAP Fraud Drivers Across 10k Holdout Sample" />
+  <img src="reports/figures/shap_velocity_drivers.png" width="49%" alt="Top 10 Strictly As-Of Entity Velocity and 7-Day Graph SHAP Drivers" />
+</p>
+<p>
+  <img src="reports/figures/concept_drift_recalibration.png" width="100%" alt="6-Month Fraud Rate Shift and Month-6 14-Day Delayed Recalibration" />
+</p>
+<p>
+  <img src="reports/figures/segment_parity_and_latency.png" width="100%" alt="ProductCD Parity Audit and FastAPI Sub-50ms Latency SLA" />
 </p>
 
 ---
@@ -95,7 +100,7 @@ real-time-fraud-cost-triage/
 ├── docs/
 │   └── Real_Time_Fraud_Cost_Triage_Case_Study.pdf  # 9-slide CanonicalDeck executive report
 ├── reports/
-│   ├── figures/                            # 6 static analytical charts (>= 240 DPI)
+│   ├── figures/                            # 7 static analytical charts (>= 240 DPI)
 │   ├── data_quality_audit.json             # 590,540-row Pandera & DuckDB reconciliation audit
 │   └── metrics_summary.json                # Single source of truth for all metrics
 ├── src/
