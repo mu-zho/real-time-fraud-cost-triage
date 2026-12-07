@@ -1,0 +1,166 @@
+{
+  "dataset": "IEEE-CIS Fraud Detection (Vesta)",
+  "total_rows": 590540,
+  "distinct_transaction_ids": 590540,
+  "duplicate_transaction_ids": 0,
+  "join_fanout_violations": 0,
+  "identity_matched_rows": 144233,
+  "identity_match_rate_pct": 24.42,
+  "non_positive_amounts": 0,
+  "total_frauds": 20663,
+  "overall_fraud_rate_pct": 3.499,
+  "total_gmv_usd": 79738948.73,
+  "total_fraud_usd": 3083844.86,
+  "median_amt_usd": 68.77,
+  "p95_amt_usd": 445.0,
+  "time_span_days": 182,
+  "pandera_passed": true,
+  "splits": {
+    "train_m1_m3": {
+      "split_id": 0,
+      "rows": 319934,
+      "frauds": 10882,
+      "fraud_rate_pct": 3.4013,
+      "gmv_usd": 42713721.46,
+      "fraud_usd": 1499184.96,
+      "min_day": 0,
+      "max_day": 90,
+      "min_dt": 86400.0,
+      "max_dt": 7948793.0
+    },
+    "val_m4": {
+      "split_id": 1,
+      "rows": 97625,
+      "frauds": 3839,
+      "fraud_rate_pct": 3.9324,
+      "gmv_usd": 13517515.3,
+      "fraud_usd": 657159.09,
+      "min_day": 91,
+      "max_day": 120,
+      "min_dt": 7948811.0,
+      "max_dt": 10540797.0
+    },
+    "early_holdout_m5": {
+      "split_id": 2,
+      "rows": 83655,
+      "frauds": 2828,
+      "fraud_rate_pct": 3.3806,
+      "gmv_usd": 11257171.41,
+      "fraud_usd": 450144.88,
+      "min_day": 121,
+      "max_day": 150,
+      "min_dt": 10540826.0,
+      "max_dt": 13132788.0
+    },
+    "late_holdout_m6": {
+      "split_id": 3,
+      "rows": 89326,
+      "frauds": 3114,
+      "fraud_rate_pct": 3.4861,
+      "gmv_usd": 12250540.56,
+      "fraud_usd": 477355.93,
+      "min_day": 151,
+      "max_day": 181,
+      "min_dt": 13132810.0,
+      "max_dt": 15811131.0
+    }
+  },
+  "monthly_trend": [
+    {
+      "month": 1,
+      "label": "Month 1",
+      "rows": 134339,
+      "frauds": 3401,
+      "fraud_rate_pct": 2.5317,
+      "mean_amt_usd": 128.28,
+      "median_amt_usd": 75.0
+    },
+    {
+      "month": 2,
+      "label": "Month 2",
+      "rows": 89399,
+      "frauds": 3577,
+      "fraud_rate_pct": 4.0012,
+      "mean_amt_usd": 133.53,
+      "median_amt_usd": 59.95
+    },
+    {
+      "month": 3,
+      "label": "Month 3",
+      "rows": 92189,
+      "frauds": 3724,
+      "fraud_rate_pct": 4.0395,
+      "mean_amt_usd": 140.03,
+      "median_amt_usd": 67.95
+    },
+    {
+      "month": 4,
+      "label": "Month 4",
+      "rows": 98615,
+      "frauds": 3898,
+      "fraud_rate_pct": 3.9527,
+      "mean_amt_usd": 139.53,
+      "median_amt_usd": 71.95
+    },
+    {
+      "month": 5,
+      "label": "Month 5",
+      "rows": 83571,
+      "frauds": 2850,
+      "fraud_rate_pct": 3.4103,
+      "mean_amt_usd": 133.7,
+      "median_amt_usd": 67.95
+    },
+    {
+      "month": 6,
+      "label": "Month 6",
+      "rows": 92427,
+      "frauds": 3213,
+      "fraud_rate_pct": 3.4763,
+      "mean_amt_usd": 137.69,
+      "median_amt_usd": 68.5
+    }
+  ],
+  "product_cd_breakdown": [
+    {
+      "product_cd": "W",
+      "rows": 439670,
+      "frauds": 8969,
+      "fraud_rate_pct": 2.0399,
+      "mean_amt_usd": 153.16,
+      "fraud_usd": 2054325.46
+    },
+    {
+      "product_cd": "C",
+      "rows": 68519,
+      "frauds": 8008,
+      "fraud_rate_pct": 11.6873,
+      "mean_amt_usd": 42.87,
+      "fraud_usd": 391421.4
+    },
+    {
+      "product_cd": "R",
+      "rows": 37699,
+      "frauds": 1426,
+      "fraud_rate_pct": 3.7826,
+      "mean_amt_usd": 168.31,
+      "fraud_usd": 348050.0
+    },
+    {
+      "product_cd": "H",
+      "rows": 33024,
+      "frauds": 1574,
+      "fraud_rate_pct": 4.7662,
+      "mean_amt_usd": 73.17,
+      "fraud_usd": 246632.0
+    },
+    {
+      "product_cd": "S",
+      "rows": 11628,
+      "frauds": 686,
+      "fraud_rate_pct": 5.8996,
+      "mean_amt_usd": 60.27,
+      "fraud_usd": 43416.0
+    }
+  ]
+}

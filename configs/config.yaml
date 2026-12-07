@@ -1,0 +1,84 @@
+project:
+  name: "Real-Time Fraud Cost Triage Engine"
+  slug: "real-time-fraud-cost-triage"
+  seed: 42
+
+data:
+  transaction_url: "https://huggingface.co/datasets/aliceczr/ieee-fraud-detection/resolve/main/train_transaction.csv"
+  identity_url: "https://huggingface.co/datasets/aliceczr/ieee-fraud-detection/resolve/main/train_identity.csv"
+  raw_transaction_path: "data/raw/train_transaction.csv"
+  raw_identity_path: "data/raw/train_identity.csv"
+  joined_parquet_path: "data/processed/ieee_cis_joined.parquet"
+  features_parquet_path: "data/processed/features_matrix.parquet"
+  duckdb_memory_limit: "4GB"
+  duckdb_threads: 4
+  train_max_day: 90
+  val_max_day: 120
+  early_holdout_max_day: 150
+
+features:
+  rolling_windows_sec:
+    one_hour: 3600
+    one_day: 86400
+    seven_days: 604800
+  max_v_features: 42
+  v_max_missing_rate: 0.85
+  v_corr_threshold: 0.90
+
+modeling:
+  mlflow_tracking_uri: "sqlite:///mlflow.db"
+  mlflow_experiment: "real-time-fraud-cost-triage"
+  focal_gamma: 2.0
+  focal_alpha: 0.75
+  chargeback_maturity_lag_days: 14
+  rolling_window_days: 30
+  shap_sample_size: 10000
+  calibration_bins: 15
+
+triage:
+  chargeback_principal_mult: 1.0
+  chargeback_fee_usd: 20.0
+  false_decline_margin_rate: 0.20
+  false_decline_insult_usd: 5.0
+  review_ops_cost_usd: 3.50
+  review_dropoff_rate: 0.15
+  review_fraud_catch_rate: 0.85
+  ops_review_cap_pct: 0.02
+
+scenarios:
+  Conservative (High-Friction):
+    chargeback_principal_mult: 1.0
+    chargeback_fee_usd: 15.0
+    false_decline_margin_rate: 0.30
+    false_decline_insult_usd: 10.0
+    review_ops_cost_usd: 5.00
+    review_dropoff_rate: 0.20
+    review_fraud_catch_rate: 0.80
+    ops_review_cap_pct: 0.015
+  Base Case (Config Default):
+    chargeback_principal_mult: 1.0
+    chargeback_fee_usd: 20.0
+    false_decline_margin_rate: 0.20
+    false_decline_insult_usd: 5.0
+    review_ops_cost_usd: 3.50
+    review_dropoff_rate: 0.15
+    review_fraud_catch_rate: 0.85
+    ops_review_cap_pct: 0.02
+  High-Attack (Stress):
+    chargeback_principal_mult: 1.15
+    chargeback_fee_usd: 35.0
+    false_decline_margin_rate: 0.15
+    false_decline_insult_usd: 3.0
+    review_ops_cost_usd: 3.00
+    review_dropoff_rate: 0.12
+    review_fraud_catch_rate: 0.88
+    ops_review_cap_pct: 0.03
+
+paths:
+  audit_path: "reports/data_quality_audit.json"
+  metrics_summary_path: "reports/metrics_summary.json"
+  figures_dir: "reports/figures"
+  models_dir: "models"
+  app_data_dir: "app/data"
+  bundle_path: "app/data/fraud_bundle.joblib"
+  feature_metadata_path: "models/feature_metadata.json"
